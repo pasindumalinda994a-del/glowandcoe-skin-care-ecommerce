@@ -4,10 +4,8 @@ import FooterAnimation from '../components/FooterAnimation';
 import Navbar from '../components/Navbar';
 import Image from '../components/Image';
 import { useCart } from '../context/CartContext';
-import { getProducts } from '../data/products';
+import { getProducts, getProductById } from '../data/products';
 import { computeDisplayPrice } from '../utils/price';
-import { getProductById } from '../services/productService';
-import { isFirebaseConfigured as isSupabaseConfigured } from '../services/productService';
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -25,20 +23,11 @@ const ProductPage = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const { addItem, open, items } = useCart();
 
-  // Load product from Supabase (if configured) or from shared list fallback
+  // Load product from local data
   useEffect(() => {
     const loadProduct = async () => {
       try {
-        let foundProduct = null;
-        if (isSupabaseConfigured()) {
-          // Supabase uses bigint id; coerce numeric when possible
-          const numericId = Number(id);
-          const lookupId = Number.isNaN(numericId) ? id : numericId;
-          foundProduct = await getProductById(lookupId);
-        } else {
-          const products = await getProducts();
-          foundProduct = products.find(p => p.id == id) || null;
-        }
+        const foundProduct = await getProductById(id);
 
         if (foundProduct) {
           const normalizedSkinTypes = Array.isArray(foundProduct.skinTypes)
@@ -104,7 +93,7 @@ const ProductPage = () => {
       const existingCartItem = items.find(item => item.key === cartKey);
       const alreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
       const availableStock = selectedSize.stock - alreadyInCart;
-      
+
       // Reset quantity to 1, but cap at available stock
       setQuantity(Math.min(1, Math.max(0, availableStock)));
       setErrorMessage('');
@@ -142,23 +131,23 @@ const ProductPage = () => {
 
   const handleAddToCart = async () => {
     if (!selectedSize) return;
-    
+
     // Check stock availability
     const cartKey = `${product.id}:${selectedSize.size}`;
     const existingCartItem = items.find(item => item.key === cartKey);
     const alreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
     const availableStock = selectedSize.stock - alreadyInCart;
-    
+
     if (quantity > availableStock) {
       setErrorMessage(`Only ${availableStock} item${availableStock !== 1 ? 's' : ''} available in stock${alreadyInCart > 0 ? ` (${alreadyInCart} already in cart)` : ''}.`);
       return;
     }
-    
+
     if (quantity <= 0) {
       setErrorMessage('Quantity must be at least 1.');
       return;
     }
-    
+
     setIsAddingToCart(true);
     setErrorMessage('');
     addItem(product, { size: selectedSize.size, quantity, price: selectedSize.price });
@@ -246,18 +235,17 @@ const ProductPage = () => {
                   )}
                 </div>
               </div>
-              
+
               {/* Thumbnail Images */}
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                 {product.images && product.images.length > 0 && product.images.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`w-full aspect-square bg-white rounded-xl overflow-hidden border-2 transition-all duration-200 hover:shadow-md ${
-                      selectedImage === index
-                        ? 'border-rose-luxe shadow-lg scale-105' 
-                        : 'border-silk-silver hover:border-rose-luxe/50'
-                    }`}
+                    className={`w-full aspect-square bg-white rounded-xl overflow-hidden border-2 transition-all duration-200 hover:shadow-md ${selectedImage === index
+                      ? 'border-rose-luxe shadow-lg scale-105'
+                      : 'border-silk-silver hover:border-rose-luxe/50'
+                      }`}
                   >
                     <Image
                       src={image}
@@ -270,9 +258,9 @@ const ProductPage = () => {
               </div>
             </div>
 
-             {/* Right Side - Product Details */}
+            {/* Right Side - Product Details */}
             <div className="space-y-6">
-               {/* Product Title and Price Card */}
+              {/* Product Title and Price Card */}
               <div className="p-6 space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-2xl font-bold text-golden-serum">
@@ -312,12 +300,12 @@ const ProductPage = () => {
                 </div>
               </div>
 
-               {/* Description Card */}
+              {/* Description Card */}
               <div className="p-6 pt-0">
-                 <p className="text-platinum-grey leading-relaxed whitespace-pre-line">{product.description}</p>
-               </div>
+                <p className="text-platinum-grey leading-relaxed whitespace-pre-line">{product.description}</p>
+              </div>
 
-               {/* Skin Type */}
+              {/* Skin Type */}
               {skinTypes.length > 0 && (
                 <div className="p-6 pt-0 space-y-2">
                   <h3 className="text-lg font-heading font-semibold text-obsidian">Skin Type</h3>
@@ -327,7 +315,7 @@ const ProductPage = () => {
                 </div>
               )}
 
-               {/* Size Selection */}
+              {/* Size Selection */}
               {Array.isArray(product.sizes) && product.sizes.length > 0 && (
                 <div className="p-6 pt-0">
                   <h3 className="text-lg font-heading font-semibold text-obsidian mb-4">Available Sizes</h3>
@@ -339,11 +327,11 @@ const ProductPage = () => {
                         disabled={size.stock <= 0}
                         className={`
                           px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-300 text-pearl-white
-                          ${selectedSize?.size === size.size 
-                            ? 'bg-rose-luxe' 
+                          ${selectedSize?.size === size.size
+                            ? 'bg-rose-luxe'
                             : size.stock > 0
-                            ? 'bg-obsidian hover:bg-obsidian/80'
-                            : 'bg-obsidian/50 cursor-not-allowed opacity-50'
+                              ? 'bg-obsidian hover:bg-obsidian/80'
+                              : 'bg-obsidian/50 cursor-not-allowed opacity-50'
                           }
                         `}
                       >
@@ -357,53 +345,53 @@ const ProductPage = () => {
                 </div>
               )}
 
-               {/* Quantity and Add to Cart Card */}
+              {/* Quantity and Add to Cart Card */}
               <div className="p-6">
-                 <h3 className="text-lg font-heading font-semibold text-obsidian mb-4">Quantity & Add to Cart</h3>
+                <h3 className="text-lg font-heading font-semibold text-obsidian mb-4">Quantity & Add to Cart</h3>
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center space-x-6">
-                     <button
-                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                       disabled={quantity <= 1}
-                       className="w-10 h-10 rounded-xl border-2 border-silk-silver flex items-center justify-center hover:border-rose-luxe hover:bg-rose-luxe/5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                     >
-                       -
-                     </button>
-                     <span className="text-lg font-bold text-obsidian min-w-[2rem] text-center">
-                       {quantity}
-                     </span>
-                     <button
-                       onClick={() => setQuantity(Math.min(availableStock, quantity + 1))}
-                       disabled={quantity >= availableStock}
-                       className="w-10 h-10 rounded-xl border-2 border-silk-silver flex items-center justify-center hover:border-rose-luxe hover:bg-rose-luxe/5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                     >
-                       +
-                     </button>
-                     <span className="text-sm text-platinum-grey ml-2">
-                       {availableStock > 0 ? `${availableStock} available` : 'Out of stock'}
-                     </span>
-                   </div>
-
-                    {errorMessage && (
-                      <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
-                        {errorMessage}
-                      </div>
-                    )}
-
                     <button
-                      onClick={handleAddToCart}
-                      disabled={!selectedSize || availableStock <= 0 || isAddingToCart || quantity > availableStock}
-                      className="w-full bg-obsidian hover:bg-rose-luxe text-pearl-white py-3 px-6 rounded-full font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-                     >
-                       {isAddingToCart ? 'Adding to Cart...' : 'Add to Cart'}
-                     </button>
-                     <p className="text-center text-sm text-platinum-grey mt-3">
-                       <Link to="/privacy-policy" className="hover:text-rose-luxe underline transition-colors">
-                         Returns & Refunds Policy
-                       </Link>
-                     </p>
-                 </div>
-               </div>
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      disabled={quantity <= 1}
+                      className="w-10 h-10 rounded-xl border-2 border-silk-silver flex items-center justify-center hover:border-rose-luxe hover:bg-rose-luxe/5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      -
+                    </button>
+                    <span className="text-lg font-bold text-obsidian min-w-[2rem] text-center">
+                      {quantity}
+                    </span>
+                    <button
+                      onClick={() => setQuantity(Math.min(availableStock, quantity + 1))}
+                      disabled={quantity >= availableStock}
+                      className="w-10 h-10 rounded-xl border-2 border-silk-silver flex items-center justify-center hover:border-rose-luxe hover:bg-rose-luxe/5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      +
+                    </button>
+                    <span className="text-sm text-platinum-grey ml-2">
+                      {availableStock > 0 ? `${availableStock} available` : 'Out of stock'}
+                    </span>
+                  </div>
+
+                  {errorMessage && (
+                    <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3">
+                      {errorMessage}
+                    </div>
+                  )}
+
+                  <button
+                    onClick={handleAddToCart}
+                    disabled={!selectedSize || availableStock <= 0 || isAddingToCart || quantity > availableStock}
+                    className="w-full bg-obsidian hover:bg-rose-luxe text-pearl-white py-3 px-6 rounded-full font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isAddingToCart ? 'Adding to Cart...' : 'Add to Cart'}
+                  </button>
+                  <p className="text-center text-sm text-platinum-grey mt-3">
+                    <Link to="/privacy-policy" className="hover:text-rose-luxe underline transition-colors">
+                      Returns & Refunds Policy
+                    </Link>
+                  </p>
+                </div>
+              </div>
 
               {/* Toggle Boxes */}
               <div className="space-y-6">
@@ -462,7 +450,7 @@ const ProductPage = () => {
                 )}
               </div>
 
-             </div>
+            </div>
           </div>
 
         </div>

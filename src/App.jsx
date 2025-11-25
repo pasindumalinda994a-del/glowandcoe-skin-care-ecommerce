@@ -5,8 +5,6 @@ import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import ContactPage from './pages/ContactPage';
 import ProductPage from './pages/ProductPage';
-import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
 import { CartProvider } from './context/CartContext';
 import CartDrawer from './components/CartDrawer';
 import CheckoutPage from './pages/CheckoutPage';
@@ -35,8 +33,6 @@ function App() {
         <Route path="/product/:id" element={<ProductPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
         <Route path="/checkout/cancel" element={<CheckoutCancelPage />} />

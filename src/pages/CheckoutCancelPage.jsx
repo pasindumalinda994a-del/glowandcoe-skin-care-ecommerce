@@ -15,7 +15,7 @@ const CheckoutCancelPage = () => {
           <div className="bg-white rounded-2xl shadow p-8 text-center">
             <div className="text-yellow-500 text-5xl mb-4">⚠</div>
             <SplitText
-              text="Payment Cancelled"
+              text="Order Cancelled"
               tag="h1"
               className="text-2xl font-bold text-obsidian mb-4"
               delay={40}
@@ -23,7 +23,7 @@ const CheckoutCancelPage = () => {
               splitType="chars"
             />
             <p className="text-platinum-grey mb-8">
-              Your payment was cancelled. No charges have been made. Your items are still in your cart.
+              Your order was cancelled. Your items are still in your cart if you'd like to complete your purchase.
             </p>
             <div className="flex gap-4 justify-center">
               <button
@@ -47,4 +47,3 @@ const CheckoutCancelPage = () => {
 };
 
 export default CheckoutCancelPage;
-

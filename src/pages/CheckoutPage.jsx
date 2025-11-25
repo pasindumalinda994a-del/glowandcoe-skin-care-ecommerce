@@ -6,14 +6,13 @@ import { useCart } from '../context/CartContext';
 import Image from '../components/Image';
 import { formatPrice } from '../utils/price';
 import SplitText from '../components/SplitText';
-import { createCheckoutSession, redirectToCheckout, isStripeConfigured } from '../services/paymentService';
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
   const { items, subtotal, clear } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
+
   // Form state
   const [formData, setFormData] = useState({
     firstName: '',
@@ -77,38 +76,28 @@ const CheckoutPage = () => {
       return;
     }
 
-    if (!isStripeConfigured()) {
-      setError('Payment system is not configured. Please contact support.');
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
     try {
-      const successUrl = `${window.location.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
-      const cancelUrl = `${window.location.origin}/checkout/cancel`;
+      // Simulate order processing
+      await new Promise(resolve => setTimeout(resolve, 1500));
 
-      const session = await createCheckoutSession({
-        items,
-        customerInfo: {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          email: formData.email,
-          phone: formData.phone,
-          shippingAddress: {
-            line1: formData.address,
-            city: formData.city,
-            postal_code: formData.postalCode,
-            country: formData.country,
-          },
-        },
-        successUrl,
-        cancelUrl,
-      });
+      // Store order info in localStorage for success page
+      const orderData = {
+        orderNumber: `ORD-${Date.now()}`,
+        customerInfo: formData,
+        items: items,
+        subtotal: subtotal,
+        timestamp: new Date().toISOString()
+      };
+      localStorage.setItem('lastOrder', JSON.stringify(orderData));
 
-      // Redirect to Stripe Checkout
-      await redirectToCheckout(session.sessionId);
+      // Clear cart
+      clear();
+
+      // Navigate to success page
+      navigate('/checkout/success');
     } catch (err) {
       console.error('Checkout error:', err);
       setError(err.message || 'Failed to process checkout. Please try again.');
@@ -251,7 +240,7 @@ const CheckoutPage = () => {
 
               <div className="bg-white rounded-2xl shadow p-6">
                 <SplitText
-                  text="Payment"
+                  text="Order Note"
                   tag="h2"
                   className="text-lg font-semibold text-obsidian mb-4"
                   delay={40}
@@ -259,7 +248,8 @@ const CheckoutPage = () => {
                   splitType="chars"
                 />
                 <p className="text-sm text-platinum-grey">
-                  You will be redirected to Stripe's secure payment page to complete your purchase.
+                  This is a demo checkout. Your order information will be saved locally.
+                  In a production environment, this would process payment and create an order.
                 </p>
               </div>
             </div>
@@ -303,7 +293,13 @@ const CheckoutPage = () => {
               </div>
               <div className="flex items-center justify-between text-obsidian mb-4">
                 <span>Shipping</span>
-                <span>Calculated at next step</span>
+                <span>Free</span>
+              </div>
+              <div className="border-t border-silk-silver pt-4 mb-4">
+                <div className="flex items-center justify-between text-obsidian font-semibold text-lg">
+                  <span>Total</span>
+                  <span>{formatPrice(subtotal)}</span>
+                </div>
               </div>
               <button
                 onClick={handleCheckout}
@@ -331,5 +327,3 @@ const CheckoutPage = () => {
 };
 
 export default CheckoutPage;
-
-

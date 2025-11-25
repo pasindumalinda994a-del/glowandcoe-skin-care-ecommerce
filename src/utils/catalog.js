@@ -6,22 +6,31 @@ const CATEGORY_SYNONYMS = {
     'ever youth',
     'ever-youth',
     'anti aging',
-    'anti-aging'
+    'anti-aging',
+    'night care',
+    'retinol',
+    'anti-wrinkle'
   ],
   Hydra: [
     'hydra',
-    'hydra range'
+    'hydra range',
+    'serums',
+    'moisturizers',
+    'hydration'
   ],
   Purite: [
     'purite',
     'purité',
     'cleansers & toners',
     'cleansers and toners',
-    'cleansers'
+    'cleansers',
+    'masks',
+    'exfoliating'
   ],
   Nutri: [
     'nutri',
-    'eye care'
+    'eye care',
+    'nourishing'
   ],
 };
 
