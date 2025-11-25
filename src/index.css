@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Serif Font */
+@font-face {
+  font-family: 'Wasted Vindey';
+  src: url('/src/assets/font/wasted-vindey/Wasted-Vindey.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Global modern background */
+html, body, #root {
+  height: 100%;
+  background: linear-gradient(180deg, #FAFAFA 0%, #F7F7F7 50%, #FAFAFA 100%);
+  background-color: #FAFAFA;
+}
+
+body {
+  @apply text-charcoal antialiased font-sans;
+  background: linear-gradient(180deg, #FAFAFA 0%, #F7F7F7 50%, #FAFAFA 100%);
+  background-color: #FAFAFA;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Advanced Footer Animation Styles */
+.scroll-container {
+  position: relative;
+  overflow-x: hidden;
+  min-height: 100vh;
+  padding-bottom: 0; /* Remove any bottom padding that might hide footer */
+  background-color: transparent; /* Ensure no background color */
+}
+
+.front-layer {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, #FAFAFA 0%, #F7F7F7 50%, #FAFAFA 100%);
+  background-color: #FAFAFA;
+  will-change: transform;
+  min-height: 100vh;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Modern subtle texture overlay */
+.front-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.015) 1px, transparent 0);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.front-layer > * {
+  position: relative;
+}
+
+.front-layer > :not(:first-child) {
+  z-index: 1;
+}
+
+/* Ensure navbar dropdowns appear above all content */
+header .dropdown-content {
+  z-index: 10003 !important;
+  position: absolute !important;
+}
+
+/* Ensure dropdown container allows overflow */
+.dropdown-container {
+  overflow: visible !important;
+}
+
+/* Override white background for Hero section - it should show background image */
+/* Hero is the second child after Navbar in HomePage */
+.front-layer > section,
+.front-layer section[class*="Hero"] {
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+/* Also ensure the background image div covers everything */
+.front-layer section[class*="Hero"] > div:first-child {
+  background-color: transparent !important;
+}
+
+.footer-layer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  will-change: auto; /* Remove transform changes for static footer */
+  transform: translateY(0) translateX(0) scale(1); /* Explicitly set static transform */
+  pointer-events: none; /* Allow clicks to pass through to front layer */
+  min-height: 200px; /* Ensure minimum height for consistent animation */
+}
+
+.footer-layer * {
+  pointer-events: auto; /* Re-enable clicks on footer content */
+}
+
+/* 16:9 aspect ratio footer styling */
+.footer-layer footer {
+  width: 100%;
+  aspect-ratio: 16/9; /* 16:9 aspect ratio */
+  min-height: 60vh; /* Minimum height for very wide screens */
+  max-height: 100vh; /* Maximum height for very tall screens */
+  overflow-y: auto; /* Allow scrolling if content exceeds container */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Fallback for browsers that don't support aspect-ratio */
+@supports not (aspect-ratio: 16/9) {
+  .footer-layer footer {
+    height: 56.25vw; /* 16:9 ratio using viewport width */
+    max-height: 100vh;
+    min-height: 50vh;
+  }
+}
+
+/* Ensure footer content is properly centered */
+.footer-layer footer .flex-1 {
+  min-height: calc(100% - 120px); /* Account for bottom bar height */
+  display: flex;
+  align-items: center;
+  padding: 2rem 0; /* Additional top and bottom padding */
+}
+
+/* Responsive adjustments for 16:9 footer */
+@media (max-width: 640px) {
+  .footer-layer footer .flex-1 {
+    padding: 1rem 0;
+  }
+  
+  .footer-layer footer {
+    min-height: 50vh; /* Smaller minimum height on mobile */
+  }
+}
+
+@media (min-width: 1920px) {
+  .footer-layer footer {
+    max-height: 80vh; /* Limit height on very wide screens */
+  }
+}
+
+/* Ensure 16:9 ratio is maintained */
+@media (max-aspect-ratio: 16/9) {
+  .footer-layer footer {
+    height: 100vh;
+    aspect-ratio: unset;
+  }
+}
+
+/* Smooth scrolling for footer content */
+.footer-layer footer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.footer-layer footer::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.footer-layer footer::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.footer-layer footer::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Smooth transitions for better performance */
+.gsap-layer {
+  backface-visibility: hidden;
+  perspective: 100px;
+  transform-style: preserve-3d;
+}
+
+/* Enhanced animation performance - ONLY for front layer */
+.front-layer {
+  transform-origin: center top;
+  will-change: transform; /* Only front layer should change */
+}
+
+/* Footer layer should be completely static */
+.footer-layer {
+  transform-origin: center center; /* Center origin for static positioning */
+  will-change: auto; /* No transform changes */
+}
+
+/* Ensure smooth animations */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Base heading styles */
+@layer base {
+  h1 { @apply font-heading; }
+  h2 { @apply font-subheading; }
+}
+
+/* Custom utilities */
+@layer utilities {
+  /* Strong backdrop blur used in panels/drawers */
+  .backdrop-blur-strong {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Safe area paddings for iOS notch devices */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
